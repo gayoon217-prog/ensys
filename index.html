@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENSYS Project Management System</title>
+
+<style>
+:root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --primary: #2563eb; 
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --navy: #1e293b;
+    --text-main: #0f172a;
+    --muted: #64748b;
+    --danger: #ef4444;
+    --radius: 20px;
+    --radius-lg: 32px;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Malgun Gothic', '맑은 고딕', sans-serif; }
+body { background: var(--bg); color: var(--text-main); letter-spacing: -0.02em; }
+
+/* --- LOGIN DESIGN --- */
+.login-wrap {
+    position: fixed; inset: 0; display: flex; justify-content: center; align-items: center;
+    background-color: #f1f5f9;
+    z-index: 1000;
+    transition: opacity .5s ease;
+}
+.login-box {
+    width: 440px; background: #ffffff; padding: 60px 45px; 
+    border-radius: var(--radius-lg); box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+    text-align: center;
+}
+.login-box h2 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+.input-group { position: relative; margin-bottom: 16px; text-align: left; }
+.input-group label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.login-box input { width: 100%; padding: 15px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; outline: none; }
+.login-btn { width: 100%; padding: 16px; margin-top: 15px; background: var(--navy); color: #fff; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 16px; }
+
+/* --- HEADER --- */
+.header {
+    background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); height: 80px; 
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 40px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+}
+.header-title { font-size: 22px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 12px; }
+#headerClock { font-size: 17px; color: var(--primary); font-weight: 700; padding: 6px 14px; background: var(--primary-light); border-radius: 10px; }
+
+/* --- LAYOUT --- */
+.top { display: grid; grid-template-columns: 1fr 380px 1fr; gap: 24px; padding: 30px 40px; max-width: 1600px; margin: 0 auto; }
+.info-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--card); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
+.card input { border: none; font-size: 32px; font-weight: 800; color: var(--navy); width: 100%; outline: none; background: transparent; }
+
+.circle-box { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 30px; display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow); position: relative; }
+.circle { width: 220px; height: 220px; position: relative; transform: rotate(-90deg); }
+#totalValue { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; color: var(--navy); transform: rotate(90deg); }
+#totalValue span { font-size: 14px; color: var(--muted); }
+
+/* --- NOTICE ROLLING --- */
+.notice-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 40px 24px; max-width: 1600px; margin: 0 auto; }
+.notice-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; box-shadow: var(--shadow); height: 160px; overflow: hidden; }
+.n-text-container { position: relative; height: 80px; overflow: hidden; }
+.n-text { position: absolute; width: 100%; background: #f8fafc; padding: 18px 20px; border-radius: 14px; font-size: 15px; font-weight: 600; opacity: 0; transform: translateY(20px); transition: 0.6s; border-left: 4px solid var(--primary); }
+.n-text.active { opacity: 1; transform: translateY(0); }
+
+/* --- BOTTOM STEPS --- */
+.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 40px 40px; max-width: 1600px; margin: 0 auto; }
+.site-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; box-shadow: var(--shadow); }
+.step-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.step { background: #f8fafc; border: 1px solid #edf2f7; border-radius: 16px; padding: 16px; }
+.bar { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+.fill { height: 100%; transition: width 1s ease-in-out; background: linear-gradient(90deg, #60a5fa, var(--primary)); }
+
+/* --- POPUP --- */
+.popup-back { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 500; }
+.popup { width: 500px; background: #fff; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; max-height: 85vh; }
+.popup-header { padding: 18px 24px; background: var(--navy); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.popup-body { padding: 24px; overflow-y: auto; flex: 1; }
+.popup-footer { padding: 15px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; }
+.btn-top { background: #fff; color: var(--navy); padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:700; border:1px solid var(--border); }
+.btn-add { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px dashed var(--border); cursor: pointer; font-weight: 700; color: var(--primary); }
+.btn-del { padding: 4px 8px; font-size: 11px; color: var(--danger); cursor: pointer; border: 1px solid #fee2e2; background: #fff; border-radius: 6px; }
+.tab-box { display: flex; gap: 4px; margin-bottom: 18px; background: #f1f5f9; padding: 4px; border-radius: 12px; }
+.tab-btn { flex: 1; text-align: center; padding: 10px; cursor: pointer; border-radius: 8px; font-size: 13px; }
+.active-tab { background: #fff; color: var(--primary); font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+
+/* 추가 스타일 */
+.setting-item { margin-bottom: 16px; }
+.setting-item label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.setting-item input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); outline: none; }
+</style>
+</head>
+
+<body>
+
+<div id="login" class="login-wrap">
+ <div class="login-box">
+   <div style="font-size:32px; font-weight:900; color:var(--navy); margin-bottom:20px;">IFRS동양생명 이전</div>
+   <h2>시스템 로그인</h2>
+   <p style="color:var(--muted); margin-bottom:30px;">통합 프로젝트 관리 시스템</p>
+   <div class="input-group"><label>아이디</label><input id="loginUser" type="text" placeholder="아이디 입력"></div>
+   <div class="input-group"><label>비밀번호</label><input id="loginPw" type="password" placeholder="비밀번호 입력"></div>
+   <button id="loginBtn" class="login-btn">시스템 접속</button>
+ </div>
+</div>
+
+<div id="dashboard" style="display:none; opacity:0; transition: 0.5s;">
+  <div class="header">
+    <div class="header-title">IFRS동양생명 이전 프로젝트 <span id="vipBadge" style="display:none; font-size:12px; background:#f1f5f9; padding:4px 10px; border-radius:20px;">vip view</span> <span id="headerClock"></span></div>
+    <div>
+      <button id="adminBtn" class="btn-top" style="background:var(--primary); color:#fff; border:none;" onclick="openPopup()">시스템 관리</button>
+      <button class="btn-top" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="info-col">
+      <div class="card"><div><div>차량수량</div><input id="truckInput" type="number" onchange="autoSave()"></div><div>🚚</div></div>
+      <div class="card"><div><div>장비수량</div><input id="deviceInput" type="number" onchange="autoSave()"></div><div>🖥️</div></div>
+      <div class="card"><div><div>업무수량</div><input id="taskInput" type="number" onchange="autoSave()"></div><div>📋</div></div>
+      <div class="card"><div><div>이동경로</div><input id="routeInput" type="text" onchange="autoSave()"></div><div>🛣️</div></div>
+    </div>
+
+    <div class="circle-box">
+      <div style="font-weight:800; color:var(--muted); font-size:14px; margin-bottom:10px;">TOTAL PROGRESS</div>
+      <div class="circle">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="85" fill="none" stroke="#f1f5f9" stroke-width="12"/>
+          <circle id="progressRing" cx="100" cy="100" r="85" fill="none" stroke="url(#grad)" stroke-width="14" stroke-dasharray="534" stroke-dashoffset="534"/>
+          <defs><linearGradient id="grad"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+        </svg>
+        <div id="totalValue">0%<span>전체 진척률</span></div>
+      </div>
+    </div>
+
+    <div class="right" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="flex:1;"><div><div>교통상황</div><div id="trafficStatus" style="color:#10b981; font-weight:900; font-size:22px;">Smooth</div></div></div>
+      <div class="card" style="flex:1;"><div><div>현장 날씨</div><div id="weatherTemp" style="font-size:22px; font-weight:900;">--°C</div><div id="weatherDesc" style="font-size:12px; color:var(--muted);">--</div></div></div>
+    </div>
+  </div>
+
+  <div class="notice-wrap">
+    <div class="notice-card">
+      <div style="font-weight:800; margin-bottom:15px;">상암 주요 공지 <span id="sujiIndex" style="float:right; font-size:12px; color:var(--muted);"></span></div>
+      <div id="sujiNoticeContainer" class="n-text-container"></div>
+    </div>
+    <div class="notice-card">
+      <div style="font-weight:800; margin-bottom:15px;">송도 주요 공지 <span id="hanamIndex" style="float:right; font-size:12px; color:var(--muted);"></span></div>
+      <div id="hanamNoticeContainer" class="n-text-container"></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="site-card"><div style="font-weight:800; margin-bottom:15px;">상암 현장 실시간 진척</div><div class="step-container" id="sujiSteps"></div></div>
+    <div class="site-card"><div style="font-weight:800; margin-bottom:15px;">송도 현장 실시간 진척</div><div class="step-container" id="hanamSteps"></div></div>
+  </div>
+</div>
+
+<div class="popup-back" id="popupBack">
+  <div class="popup">
+    <div class="popup-header"><h3>⚙️ 시스템 설정</h3><button onclick="closePopup()" style="background:none; border:none; color:white; cursor:pointer; font-size:20px;">✕</button></div>
+    <div class="popup-body">
+        <div class="tab-box">
+            <div id="tNotice" class="tab-btn active-tab" onclick="tabChange('notice')">공지사항</div>
+            <div id="tSteps" class="tab-btn" onclick="tabChange('steps')">현장 단계</div>
+            <div id="tEtc" class="tab-btn" onclick="tabChange('etc')">기타 정보</div>
+        </div>
+        
+        <div id="sNotice">
+            <div id="sujiInputs"></div><button class="btn-add" onclick="addNotice('suji')">+ 상암 공지 추가</button>
+            <div id="hanamInputs" style="margin-top:20px;"></div><button class="btn-add" onclick="addNotice('hanam')">+ 송도 공지 추가</button>
+        </div>
+
+        <div id="sSteps" style="display:none;">
+            <div id="sujiStepInputs"></div><button class="btn-add" onclick="addStep('suji')">+ 상암 단계 추가</button>
+            <div id="hanamStepInputs" style="margin-top:20px;"></div><button class="btn-add" onclick="addStep('hanam')">+ 송도 단계 추가</button>
+        </div>
+
+        <div id="sEtc" style="display:none;">
+            <div class="setting-item">
+                <label>교통 상황 (예: Smooth, 혼잡, 보통)</label>
+                <input type="text" id="trafficIn" placeholder="교통 상황 입력">
+            </div>
+            <div class="setting-item">
+                <label>현장 기온 (예: 24°C)</label>
+                <input type="text" id="tempIn" placeholder="현재 기온 입력">
+            </div>
+            <div class="setting-item">
+                <label>날씨 상태 (예: 맑음, 흐림, 비)</label>
+                <input type="text" id="descIn" placeholder="날씨 상태 입력">
+            </div>
+        </div>
+    </div>
+    <div class="popup-footer"><button class="btn-top" onclick="closePopup()">취소</button><button class="btn-top" style="background:var(--navy); color:#fff;" onclick="saveAll()">저장 및 적용</button></div>
+  </div>
+</div>
+
+<script>
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzkUdrRNAkj_nFtnQu1-DYVXWGnPSvMxz45KvXwlP8iGoBb1D9xIfOBU7EiKdbtnqsI/exec";
+
+let sujiNotices=[], hanamNotices=[], sujiSteps=[], hanamSteps=[];
+let sujiIdx = 0, hanamIdx = 0;
+let currentTraffic = "Smooth", currentWeather = {temp: "24°C", desc: "Clear Sky"};
+
+function updateClock() { document.getElementById("headerClock").innerText = new Date().toLocaleString(); }
+setInterval(updateClock, 1000);
+
+document.getElementById("loginBtn").addEventListener("click", () => {
+    const id = document.getElementById("loginUser").value;
+    const pw = document.getElementById("loginPw").value;
+    if(id === "admin" && pw === "admin1234") { localStorage.setItem("ensys_login", "admin"); location.reload(); }
+    else if(id === "vip" && pw === "vip0122") { localStorage.setItem("ensys_login", "vip"); location.reload(); }
+    else alert("로그인 실패");
+});
+
+function logout() { localStorage.removeItem("ensys_login"); location.reload(); }
+
+async function fetchSheetData() {
+    try {
+        const response = await fetch(GAS_API_URL);
+        const sheetData = await response.json();
+        sujiSteps.forEach(step => { if (sheetData[step.name]) { const info = sheetData[step.name]; step.rate = Math.round((info.checked / info.total) * 100); }});
+        hanamSteps.forEach(step => { if (sheetData[step.name]) { const info = sheetData[step.name]; step.rate = Math.round((info.checked / info.total) * 100); }});
+        renderSteps();
+    } catch (e) { console.error("시트 연동 에러:", e); }
+}
+
+function loadData() {
+    const data = JSON.parse(localStorage.getItem("ensys_data")) || {
+        sujiNotices: ["상암 현장 안전 점검 실시"], hanamNotices: ["송도 현장 자재 입고 예정"],
+        sujiSteps: [{name:"기초공사", rate:0}], hanamSteps: [{name:"토목공사", rate:0}],
+        truck:0, device:0, task:0, route:"",
+        traffic: "Smooth", weather: {temp: "24°C", desc: "Sunny"}
+    };
+    sujiNotices = data.sujiNotices; hanamNotices = data.hanamNotices;
+    sujiSteps = data.sujiSteps; hanamSteps = data.hanamSteps;
+    currentTraffic = data.traffic || "Smooth";
+    currentWeather = data.weather || {temp: "24°C", desc: "Sunny"};
+    
+    document.getElementById("truckInput").value = data.truck;
+    document.getElementById("deviceInput").value = data.device;
+    document.getElementById("taskInput").value = data.task;
+    document.getElementById("routeInput").value = data.route;
+    
+    renderNotices();
+    renderSteps();
+    renderEtc();
+    startRolling();
+    
+    fetchSheetData();
+    setInterval(fetchSheetData, 10000);
+}
+
+function autoSave() {
+    const data = {
+        sujiNotices, hanamNotices, sujiSteps, hanamSteps,
+        truck: document.getElementById("truckInput").value,
+        device: document.getElementById("deviceInput").value,
+        task: document.getElementById("taskInput").value,
+        route: document.getElementById("routeInput").value,
+        traffic: currentTraffic,
+        weather: currentWeather
+    };
+    localStorage.setItem("ensys_data", JSON.stringify(data));
+}
+
+function renderNotices() {
+    const makeHtml = (list, site) => list.map((v, i) => `<div class="n-text ${i===0?'active':''}" id="${site}-n-${i}">${v}</div>`).join('');
+    document.getElementById("sujiNoticeContainer").innerHTML = makeHtml(sujiNotices, 'suji');
+    document.getElementById("hanamNoticeContainer").innerHTML = makeHtml(hanamNotices, 'hanam');
+}
+
+function renderEtc() {
+    document.getElementById("trafficStatus").innerText = currentTraffic;
+    document.getElementById("weatherTemp").innerText = currentWeather.temp;
+    document.getElementById("weatherDesc").innerText = currentWeather.desc;
+    
+    // 색상 조건 (Smooth면 초록, 아니면 빨강 등 가변 처리 가능)
+    document.getElementById("trafficStatus").style.color = currentTraffic.toLowerCase() === 'smooth' ? '#10b981' : '#ef4444';
+}
+
+function startRolling() {
+    setInterval(() => {
+        if(sujiNotices.length > 1) {
+            document.getElementById(`suji-n-${sujiIdx}`).classList.remove('active');
+            sujiIdx = (sujiIdx + 1) % sujiNotices.length;
+            document.getElementById(`suji-n-${sujiIdx}`).classList.add('active');
+            document.getElementById("sujiIndex").innerText = `${sujiIdx+1}/${sujiNotices.length}`;
+        }
+        if(hanamNotices.length > 1) {
+            document.getElementById(`hanam-n-${hanamIdx}`).classList.remove('active');
+            hanamIdx = (hanamIdx + 1) % hanamNotices.length;
+            document.getElementById(`hanam-n-${hanamIdx}`).classList.add('active');
+            document.getElementById("hanamIndex").innerText = `${hanamIdx+1}/${hanamNotices.length}`;
+        }
+    }, 5000);
+}
+
+function renderSteps() {
+    const makeStep = (s) => `<div class="step"><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800;"><span>${s.name}</span><span>${s.rate}%</span></div><div class="bar"><div class="fill" style="width:${s.rate}%"></div></div></div>`;
+    document.getElementById("sujiSteps").innerHTML = sujiSteps.map(makeStep).join('');
+    document.getElementById("hanamSteps").innerHTML = hanamSteps.map(makeStep).join('');
+    const all = [...sujiSteps, ...hanamSteps];
+    const avg = all.length ? Math.round(all.reduce((a,b)=>a+b.rate, 0) / all.length) : 0;
+    document.getElementById("totalValue").innerHTML = `${avg}%<span>전체 진척률</span>`;
+    document.getElementById("progressRing").style.strokeDashoffset = 534 - (avg/100)*534;
+}
+
+function openPopup() {
+    document.getElementById("popupBack").style.display = "flex";
+    
+    const drawNotices = (list, id, cls) => {
+        document.getElementById(id).innerHTML = list.map((v, i) => `<div style="display:flex; gap:8px; margin-bottom:8px;"><textarea class="${cls}" style="flex:1; height:40px; border-radius:8px; padding:8px; border:1px solid #ddd;">${v}</textarea><button class="btn-del" onclick="removeNotice('${cls}', ${i})">삭제</button></div>`).join('');
+    };
+    drawNotices(sujiNotices, "sujiInputs", "suIn");
+    drawNotices(hanamNotices, "hanamInputs", "haIn");
+
+    const drawSteps = (list, id, nCls, rCls) => {
+        document.getElementById(id).innerHTML = list.map((v, i) => `<div style="display:flex; gap:5px; margin-bottom:8px;"><input type="text" class="${nCls}" value="${v.name}" style="flex:2; padding:8px; border-radius:8px; border:1px solid #ddd;"><input type="number" class="${rCls}" value="${v.rate}" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ddd;"><button class="btn-del" onclick="removeStep('${nCls}', ${i})">X</button></div>`).join('');
+    };
+    drawSteps(sujiSteps, "sujiStepInputs", "suStN", "suStR");
+    drawSteps(hanamSteps, "hanamStepInputs", "haStN", "haStR");
+    
+    // 기타 정보 입력 필드 채우기
+    document.getElementById("trafficIn").value = currentTraffic;
+    document.getElementById("tempIn").value = currentWeather.temp;
+    document.getElementById("descIn").value = currentWeather.desc;
+}
+
+function removeNotice(cls, i) { cls==='suIn'?sujiNotices.splice(i,1):hanamNotices.splice(i,1); openPopup(); }
+function removeStep(cls, i) { cls==='suStN'?sujiSteps.splice(i,1):hanamSteps.splice(i,1); openPopup(); }
+function addNotice(site) { site==='suji'?sujiNotices.push("새 공지"):hanamNotices.push("새 공지"); openPopup(); }
+function addStep(site) { site==='suji'?sujiSteps.push({name:"새 단계", rate:0}):hanamSteps.push({name:"새 단계", rate:0}); openPopup(); }
+
+function saveAll() {
+    sujiNotices = Array.from(document.querySelectorAll(".suIn")).map(el => el.value);
+    hanamNotices = Array.from(document.querySelectorAll(".haIn")).map(el => el.value);
+    sujiSteps = Array.from(document.querySelectorAll(".suStN")).map((el, i) => ({ name: el.value, rate: parseInt(document.querySelectorAll(".suStR")[i].value)||0 }));
+    hanamSteps = Array.from(document.querySelectorAll(".haStN")).map((el, i) => ({ name: el.value, rate: parseInt(document.querySelectorAll(".haStR")[i].value)||0 }));
+    
+    // 교통 및 날씨 정보 저장
+    currentTraffic = document.getElementById("trafficIn").value;
+    currentWeather = {
+        temp: document.getElementById("tempIn").value,
+        desc: document.getElementById("descIn").value
+    };
+    
+    autoSave(); 
+    renderNotices(); 
+    renderSteps(); 
+    renderEtc();
+    closePopup(); 
+}
+
+function tabChange(t) {
+    document.getElementById("sNotice").style.display = t==='notice'?'block':'none';
+    document.getElementById("sSteps").style.display = t==='steps'?'block':'none';
+    document.getElementById("sEtc").style.display = t==='etc'?'block':'none';
+    
+    document.getElementById("tNotice").classList.toggle('active-tab', t==='notice');
+    document.getElementById("tSteps").classList.toggle('active-tab', t==='steps');
+    document.getElementById("tEtc").classList.toggle('active-tab', t==='etc');
+}
+function closePopup() { document.getElementById("popupBack").style.display = "none"; }
+
+window.onload = () => {
+    const loginStatus = localStorage.getItem("ensys_login");
+    if(loginStatus === "admin" || loginStatus === "vip") {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        setTimeout(() => document.getElementById("dashboard").style.opacity = "1", 10);
+        if(loginStatus === "vip") {
+            document.getElementById("adminBtn").style.display = "none";
+            document.getElementById("vipBadge").style.display = "inline-block";
+        }
+        loadData();
+    }
+};
+</script>
+</body>
+</html>
